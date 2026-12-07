@@ -1,0 +1,14 @@
+[server]
+headless = true
+maxUploadSize = 50
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#1d4ed8"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = true
