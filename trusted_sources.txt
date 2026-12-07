@@ -1,0 +1,65 @@
+# Trusted sources used by the Misinformation check.
+# Claims found in posts are compared with what these sources say.
+#
+# OFFICIAL ACCOUNTS - lines starting with "x:", "telegram:" or "youtube:". Their posts in the time range are collected on
+# every run and used as evidence (police, government, emergency services, the company or person the topic is about).
+# Add the accounts that matter for your topic and country, for example (remove the # to use one):
+#   x:handle_of_city_police
+#   x:handle_of_health_ministry
+#   telegram:channel_username
+# You can also type official accounts in the app (Run analysis > More options) for one run only.
+#
+# TRUSTED WEBSITES - lines starting with "site:". News from these sites counts as reliable evidence.
+# FACT-CHECKER FEEDS - lines starting with "feed:" (RSS). New fact-checks are matched against the claims.
+# Add your country's news sites and fact-checkers (see the IFCN signatories list: https://ifcncodeofprinciples.poynter.org).
+
+# ---- international news agencies and broadcasters
+site:reuters.com
+site:apnews.com
+site:afp.com
+site:bbc.com
+site:bbc.co.uk
+site:aljazeera.com
+site:dw.com
+site:france24.com
+site:theguardian.com
+site:nytimes.com
+site:washingtonpost.com
+site:npr.org
+site:cnn.com
+site:bloomberg.com
+site:ft.com
+site:abc.net.au
+site:cbc.ca
+site:who.int
+site:un.org
+site:gov
+site:gov.uk
+site:europa.eu
+
+# ---- international fact-checkers
+site:factcheck.afp.com
+site:snopes.com
+site:politifact.com
+site:factcheck.org
+site:fullfact.org
+site:leadstories.com
+site:checkyourfact.com
+site:maldita.es
+site:correctiv.org
+site:africacheck.org
+site:boomlive.in
+site:altnews.in
+site:factly.in
+site:newschecker.in
+site:vishvasnews.com
+
+feed:https://www.snopes.com/feed/
+feed:https://www.politifact.com/rss/factchecks/
+feed:https://www.factcheck.org/feed/
+feed:https://fullfact.org/feed/
+feed:https://africacheck.org/rss.xml
+feed:https://www.boomlive.in/fact-check/feed
+feed:https://www.altnews.in/feed/
+feed:https://factly.in/feed/
+feed:https://newschecker.in/feed

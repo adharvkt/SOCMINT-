@@ -1,0 +1,24 @@
+# Same tool without the large AI model (no PyTorch download).
+# Narratives then use the built-in TF-IDF method (works, but groups by wording more than by meaning).
+streamlit>=1.40
+pandas==2.2.3
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.3
+networkx>=3.2
+plotly>=5.20
+requests>=2.31
+beautifulsoup4>=4.12
+lxml>=5.0
+jinja2>=3.1
+python-dotenv>=1.0
+Pillow>=10.0
+tzdata
+twscrape>=0.17
+playwright>=1.45
+curl_cffi>=0.7
+ddgs>=9.0
+yt-dlp>=2024.10.0
+youtube-transcript-api>=1.0
+pytest>=8.0
+deep-translator>=1.11

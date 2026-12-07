@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOCMINT report - {{ meta.topic }}</title>
+{% if icon %}<link rel="icon" href="{{ icon }}">{% endif %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;color:#0F172A;background:#F6F7F9;line-height:1.5}
+a{color:#1D4ED8;text-decoration:none}a:hover{text-decoration:underline}
+header{background:#fff;border-bottom:1px solid #E2E8F0}
+.hwrap{max-width:1240px;margin:0 auto;padding:14px 24px 0}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.brand img{width:28px;height:28px}
+.brand b{font-size:17px}.brand .sub{font-size:14px;color:#475569;flex:1 1 320px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px;position:sticky;top:0}
+nav a{padding:10px 14px;color:#475569;font-size:14px;font-weight:500;border-bottom:3px solid transparent}
+nav a:hover{color:#1D4ED8;text-decoration:none;border-bottom-color:#BFDBFE}
+main{max-width:1240px;margin:0 auto;padding:8px 24px 60px}
+section{padding-top:26px}
+h2{font-size:22px;margin:0 0 4px}
+.intro{color:#475569;font-size:14px;margin:0 0 14px}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:18px 20px;margin:0 0 14px}
+.card h3{margin:0 0 10px;font-size:17px}
+.card ul{margin:0;padding-left:20px;font-size:15px;line-height:1.6;color:#1E293B}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.kpi{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;color:#0F172A}
+.kpi:hover{text-decoration:none;border-color:#93C5FD}
+.kpi .k{font-size:12px;font-weight:600;color:#64748B;text-transform:uppercase;letter-spacing:.04em}
+.kpi b{font-size:28px}.kpi span{font-size:13px;color:#475569}
+.kpi.bad{border-color:#FECACA}.kpi.bad .k,.kpi.bad b{color:#B91C1C}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:#64748B;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:8px;border-bottom:1px solid #E2E8F0;background:#fff}
+td{padding:10px 8px;border-bottom:1px solid #F1F5F9;vertical-align:top}
+td.strong{font-weight:600}td.bad{color:#B91C1C;font-weight:600}td.ok{color:#166534;font-weight:600}
+.pbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#F1F5F9;min-width:160px}.pbar span{display:block;height:10px}
+.legend{display:flex;gap:16px;font-size:13px;color:#475569;margin-top:10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill.big{padding:7px 14px;font-size:14px}.pills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.r-red{background:#FEE2E2;color:#991B1B}.r-orange{background:#FFEDD5;color:#9A3412}.r-grey{background:#F1F5F9;color:#334155}
+.r-green{background:#DCFCE7;color:#166534}.r-light{background:#F8FAFC;color:#64748B;border:1px solid #E2E8F0}
+.plat{font-size:12px;font-weight:600}.p-x{color:#111827}.p-telegram{color:#0284C7}.p-youtube{color:#B91C1C}
+.off{font-size:11px;padding:1px 6px;border-radius:4px;background:#DBEAFE;color:#1E40AF;font-weight:600;margin-left:4px}
+details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::before{content:"›";font-size:20px;color:#64748B;transition:transform .15s;display:inline-block;width:12px}
+details.card[open]>summary::before{transform:rotate(90deg)}
+.sumt{font-size:16px;font-weight:600;flex:1 1 420px}.sumc{font-size:13px;color:#64748B}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+.lead{font-size:15px;line-height:1.5;color:#1E293B;margin:12px 0 10px}
+.muted{color:#64748B;font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chips span{font-size:12px;padding:3px 8px;border-radius:6px;background:#EFF6FF;color:#1E40AF}
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ex{background:#F8FAFC;border-radius:8px;padding:12px;font-size:14px;line-height:1.45;display:flex;flex-direction:column;gap:6px}
+details.orig summary{cursor:pointer;font-size:12px;color:#1D4ED8}details.orig div{font-size:13px;color:#64748B}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}.ghead h3{margin:0}.ghead span{font-size:14px;color:#475569}
+.reasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
+.reasons div{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.reasons b{font-size:14px}.reasons span{font-size:13px;color:#475569;line-height:1.4}
+.path{display:flex;align-items:stretch;flex-wrap:wrap}
+.step{flex:1 1 240px;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.step .k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.step b{font-size:19px}
+.s-telegram{background:#F0F9FF;border:1px solid #BAE6FD}.s-telegram .k{color:#0369A1}
+.s-x{background:#F8FAFC;border:1px solid #CBD5E1}
+.s-youtube{background:#FEF2F2;border:1px solid #FECACA}.s-youtube .k{color:#B91C1C}
+.arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 10px;font-size:13px;font-weight:600;color:#475569}
+.claimhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-top:12px}
+.claimhead .k{font-size:12px;font-weight:600;color:#64748B;text-transform:uppercase;letter-spacing:.04em}.claimhead h4{margin:4px 0;font-size:19px;line-height:1.35}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:8px 0 12px;font-size:14px}.two ul{padding-left:18px;margin:6px 0}
+.src{display:flex;gap:10px;align-items:flex-start;margin:8px 0;line-height:1.4}
+.tag{flex:none;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600}.t-off{background:#DBEAFE;color:#1E40AF}
+.t-fc{background:#EDE9FE;color:#5B21B6}.t-news{background:#F1F5F9;color:#334155}
+.st-contradicts{color:#B91C1C;font-weight:600}.st-supports{color:#166534;font-weight:600}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.filters input,.filters select{padding:8px 10px;border-radius:8px;border:1px solid #CBD5E1;font:400 14px Inter,sans-serif}
+.thumb{width:72px;height:46px;object-fit:cover;border-radius:6px;background:#E2E8F0}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.imgcard{display:flex;gap:16px;flex-wrap:wrap}.imgcard img{width:200px;max-width:100%;border-radius:8px}
+#graph{height:520px;border:1px solid #E2E8F0;border-radius:10px;background:#fff}
+footer{max-width:1240px;margin:0 auto;padding:0 24px 40px;font-size:12px;color:#64748B}
+@media (max-width: 900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.exgrid,.two,.charts{grid-template-columns:1fr}}
+@media print{nav{display:none}details{display:block}details>*{display:block}}
+</style></head>
+<body>
+<header><div class="hwrap">
+<div class="brand">{% if icon %}<img src="{{ icon }}" alt="">{% endif %}<b>SOCMINT report</b><span class="sub" id="h-sub"></span></div>
+<nav aria-label="Sections"><a href="#overview">Overview</a><a href="#posts">Posts</a><a href="#narratives">Narratives</a><a href="#groups">Coordinated accounts</a><a href="#origins">Origin &amp; spread</a><a href="#misinfo">Misinformation</a></nav>
+</div></header>
+<main>
+<section id="overview"><h2 id="h-topic"></h2><p class="intro" id="h-range"></p>
+<div class="kpis" id="kpis"></div>
+<div class="card"><h3>What we found</h3><ul id="found"></ul></div>
+<div class="card"><h3>Narratives at a glance</h3><div class="tw"><table id="ntable"></table></div><div id="leg1"></div></div>
+</section>
+
+<section id="posts"><h2>Posts</h2><p class="intro">Every post about the topic in the time range. Text is in English; open “original” for the original language.</p>
+<div class="card"><div class="filters"><input id="q" placeholder="Search text or account" size="28" aria-label="Search">
+<select id="fp" aria-label="Platform"><option value="">All platforms</option><option value="x">X</option><option value="telegram">Telegram</option><option value="youtube">YouTube</option></select>
+<select id="fn" aria-label="Narrative"><option value="">All narratives</option></select><span class="muted" id="cnt"></span></div>
+<div class="tw" style="max-height:720px;overflow:auto"><table><thead><tr><th>Time</th><th>Account</th><th style="width:40%">Post (English)</th><th>Media</th><th>Engagement</th><th>Narrative</th><th>Link</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+</section>
+
+<section id="narratives"><h2>Narratives</h2><p class="intro">A narrative is a group of posts saying the same thing, even in different words or languages. Biggest first.</p>
+<div class="card charts"><div id="chart-time" style="height:330px"></div><div id="chart-plat" style="height:330px"></div></div>
+<div id="ncards"></div></section>
+
+<section id="groups"><h2>Coordinated accounts</h2><p class="intro">Groups of accounts that appear to act together. A group is shown only when its accounts share at least two different reasons. Leads to review, not proof.</p>
+<div id="gcards"></div>
+<details class="card"><summary><span class="sumt">Who is linked to whom (click an account to open it)</span></summary><div id="graph" style="margin-top:12px"></div></details>
+</section>
+
+<section id="origins"><h2>Origin &amp; spread</h2><p class="intro">Where each narrative started and how it moved between platforms. “First seen” is the earliest collected post; the true first post may be deleted, private or older.</p>
+<div id="ocards"></div></section>
+
+<section id="misinfo"><h2>Misinformation</h2><p class="intro">Each narrative's main claim is compared with official accounts, published fact-checks and reliable news. The writing style is never used. Results are leads - always open the sources.</p>
+<div class="pills" id="mpills"></div>
+<details class="card"><summary><span class="sumt">What each result means</span></summary><table id="mean" style="margin-top:10px"></table></details>
+<div id="ccards"></div><div id="icards"></div></section>
+</main>
+<footer id="foot"></footer>
+
+<script>
+const D = {{ data_json | safe }};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const at = h => { h = String(h ?? ''); return esc(h.startsWith('@') ? h : '@' + h); };
+const lnk = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || 'open')}</a>` : '';
+const PL = {x:'X', youtube:'YouTube', telegram:'Telegram'}, PCOL = {x:'#111827', telegram:'#229ED9', youtube:'#DC2626'};
+const NCOL = ['#2563EB','#EA580C','#0D9488','#7C3AED','#DB2777','#0891B2','#65A30D','#B45309','#4F46E5','#BE123C','#0F766E','#A16207'];
+const TZ = D._tz || undefined, TZL = D._tz_label || '';
+const t = (s, d = true) => { if (!s) return ''; const x = new Date(s); return x.toLocaleString('en-GB', Object.assign({timeZone: TZ, hour:'2-digit', minute:'2-digit', hour12:false}, d ? {day:'2-digit', month:'short', year:'numeric'} : {})) + (TZL ? ' ' + TZL : ''); };
+const num = n => n == null ? '' : Number(n).toLocaleString();
+const EN = o => esc(o.text_en || o.text || '');
+const ORIG = o => o.text_en ? `<details class="orig"><summary>original${o.lang_name ? ' (' + esc(o.lang_name) + ')' : ''}</summary><div>${esc(o.text)}</div></details>` : '';
+const lag = m => m < 120 ? m + ' min' : Math.floor(m / 60) + ' h';
+const RES = {contradicted:['Contradicted','r-red'], numbers_differ:['Numbers differ','r-orange'], mixed:['Sources disagree','r-orange'],
+  no_evidence:['No reliable report yet','r-grey'], supported:['Supported','r-green'], opinion:['Opinion','r-light'], not_checked:['Not checked','r-light']};
+const MEAN = {contradicted:'An official account or a published fact-check says this is false, or two independent sources say otherwise.',
+  numbers_differ:'The event is real, but the figures in the posts are not the official ones.', mixed:'Some reliable sources support it and others contradict it.',
+  no_evidence:'No official post, fact-check or news report about it yet. Common in the first hours of an incident.',
+  supported:'Official accounts or reliable news report the same thing.', opinion:'Opinions, questions or general talk - nothing to check.',
+  not_checked:'Only the biggest narratives are checked per run.'};
+const ORDER = ['contradicted','numbers_differ','mixed','no_evidence','supported','opinion','not_checked'];
+const pill = r => r && RES[r] ? `<span class="pill ${RES[r][1]}">${RES[r][0]}</span>` : '';
+const ptxt = d => Object.entries(d || {}).map(([p, c]) => (PL[p] || p) + ' ' + c).join(', ');
+const pbar = d => { const tot = Object.values(d || {}).reduce((a, b) => a + b, 0) || 1; return '<div class="pbar">' + Object.entries(d || {}).map(([p, c]) => `<span style="width:${100 * c / tot}%;background:${PCOL[p] || '#64748B'}"></span>`).join('') + '</div>'; };
+const legend = '<div class="legend">' + ['x','telegram','youtube'].map(p => `<span><i style="background:${PCOL[p]}"></i>${PL[p]}</span>`).join('') + '</div>';
+
+const M = D.meta, NAR = (D.narratives || []).filter(n => n.id >= 0 && !n.off_topic), LBL = {}, COL = {};
+(D.narratives || []).forEach(n => LBL[n.id] = n.label); NAR.forEach((n, i) => COL[n.id] = NCOL[i % NCOL.length]);
+const CL = (D.misinformation || {}).claims || [], CM = {}; CL.forEach(c => CM[c.narrative_id] = c);
+const GR = ((D.coordination || {}).groups || []).filter(g => g.status === 'coordinated');
+const OR = {}; (D.origins || []).forEach(o => OR[o.narrative_id] = o);
+const OFF = new Set(((D.trusted || {}).accounts || []).map(a => a.split(':').pop().toLowerCase()));
+
+// ---------------------------------------------------------------- header + overview
+document.getElementById('h-sub').textContent = `${M.topic} · generated ${t(M.created_at)}`;
+document.getElementById('h-topic').textContent = M.topic;
+document.getElementById('h-range').textContent = `${t(M.start)} → ${t(M.end)} · ${M.platforms.map(p => PL[p] || p).join(', ')}`;
+const bad = CL.filter(c => ['contradicted','numbers_differ','mixed'].includes(c.result));
+const checked = CL.filter(c => !['opinion','not_checked'].includes(c.result));
+const topN = NAR[0], topO = topN ? OR[topN.id] : null;
+const perPlat = (D.platform_counts || []).filter(c => c.kept).map(c => `${PL[c.platform] || c.platform} ${c.kept}`).join(' · ');
+document.getElementById('kpis').innerHTML = `
+<a class="kpi" href="#posts"><span class="k">Posts</span><b>${num(D.posts.length)}</b><span>${esc(perPlat || '-')}</span></a>
+<a class="kpi" href="#narratives"><span class="k">Narratives</span><b>${NAR.length}</b><span>What people are saying, grouped</span></a>
+<a class="kpi" href="#groups"><span class="k">Coordinated groups</span><b>${GR.length}</b><span>${GR.reduce((a, g) => a + g.size, 0)} accounts acting together</span></a>
+<a class="kpi" href="#origins"><span class="k">Main story started</span><b>${esc(topO ? PL[topO.earliest_observed.platform] : '-')}</b><span>${topO ? esc(t(topO.earliest_observed.time, false)) + (topO.platform_path.length > 1 ? ' → ' + PL[topO.platform_path[1].platform] + ' in ' + lag(topO.platform_path[1].lag_minutes) : '') : 'no data'}</span></a>
+<a class="kpi ${bad.length ? 'bad' : ''}" href="#misinfo"><span class="k">Claims not matching sources</span><b>${bad.length}</b><span>of ${checked.length} claims checked</span></a>`;
+const found = [];
+if (topN) { const c = CM[topN.id]; found.push(`The biggest story: <b>“${esc(topN.label)}”</b> (${topN.size} posts).` + (c && ['contradicted','numbers_differ','mixed','supported'].includes(c.result) ? ' ' + esc(c.explanation || '') : '')); }
+if (topO) { const e = topO.earliest_observed, steps = topO.platform_path.slice(1).map(s => `${PL[s.platform]} ${lag(s.lag_minutes)} later`).join(', then ');
+  found.push(`It started on ${PL[e.platform]} (${at(e.account)}) at ${esc(t(e.time, false))}` + (steps ? ` and reached ${esc(steps)}.` : '.')); }
+found.push(GR.length ? `${GR.length} group(s) of accounts appear to act together. The largest has ${GR[0].size} accounts: ${esc(GR[0].reasons[0].split('Example')[0].trim())}` : 'No groups of accounts acting together were found.');
+document.getElementById('found').innerHTML = found.map(x => `<li>${x}</li>`).join('');
+document.getElementById('ntable').innerHTML = '<thead><tr><th>Narrative</th><th>Posts</th><th>Platforms</th><th>Started on</th><th>Check result</th></tr></thead><tbody>' +
+  NAR.map(n => `<tr><td class="strong"><a href="#n${n.id}" style="color:#0F172A">${esc(n.label)}</a></td><td>${n.size}</td><td>${pbar(n.platforms)}</td>
+  <td>${esc(PL[((OR[n.id] || {}).earliest_observed || {}).platform] || '')} · ${esc(t(n.first_seen, false))}</td><td>${pill((CM[n.id] || {}).result)}</td></tr>`).join('') + '</tbody>';
+document.getElementById('leg1').innerHTML = legend;
+
+// ---------------------------------------------------------------- posts
+const fn = document.getElementById('fn');
+NAR.forEach(n => { const o = document.createElement('option'); o.value = n.id; o.textContent = n.label.slice(0, 60); fn.appendChild(o); });
+function drawPosts() {
+  const q = document.getElementById('q').value.toLowerCase(), fp = document.getElementById('fp').value, nv = fn.value;
+  const rows = D.posts.filter(p => (!fp || p.platform === fp) && (nv === '' || String(p.narrative_id) === nv) &&
+    (!q || ((p.extra || {}).text_en + ' ' + p.text + ' ' + p.author_handle).toLowerCase().includes(q)));
+  document.getElementById('cnt').textContent = rows.length.toLocaleString() + ' posts' + (rows.length > 1500 ? ' (first 1,500 shown)' : '');
+  document.getElementById('tb').innerHTML = rows.slice(0, 1500).map(p => {
+    const e = p.extra || {}, img = (p.media || []).find(m => (m.type === 'photo' || m.type === 'thumbnail') && String(m.url).startsWith('http')), vid = (p.media || []).find(m => m.type === 'video');
+    const eng = [p.likes != null ? num(p.likes) + ' likes' : '', p.shares != null ? num(p.shares) + ' shares' : '', p.replies != null ? num(p.replies) + ' replies' : '', p.views != null ? num(p.views) + ' views' : ''].filter(Boolean).join(' · ');
+    return `<tr><td style="white-space:nowrap">${esc(t(p.timestamp))}</td><td><div style="font-weight:600">${at(p.author_handle)}${OFF.has((p.author_handle || '').toLowerCase()) ? '<span class="off">official</span>' : ''}</div><span class="plat p-${p.platform}">${PL[p.platform] || p.platform}</span></td>
+    <td>${esc((e.text_en || p.text || '').slice(0, 500))}${e.text_en ? `<details class="orig"><summary>original${e.lang_name ? ' (' + esc(e.lang_name) + ')' : ''}</summary><div>${esc((p.text || '').slice(0, 500))}</div></details>` : ''}</td>
+    <td>${img ? `<img class="thumb" loading="lazy" src="${esc(img.url)}" alt="">` : ''}${vid ? `<div>${lnk(vid.url, 'video')}</div>` : ''}</td>
+    <td class="muted">${eng}</td><td class="muted">${esc((LBL[p.narrative_id] || '').slice(0, 50))}</td><td>${lnk(p.url)}</td></tr>`; }).join('');
+}
+['q','fp','fn'].forEach(id => document.getElementById(id).addEventListener('input', drawPosts)); drawPosts();
+
+// ---------------------------------------------------------------- narratives
+const buckets = [...new Set((D.timeseries || []).map(r => r.bucket))].sort();
+if (window.Plotly && NAR.length && buckets.length) {
+  Plotly.newPlot('chart-time', NAR.map(n => { const m = {}; D.timeseries.filter(r => r.narrative === n.id).forEach(r => m[r.bucket] = (m[r.bucket] || 0) + r.count);
+    return {type:'bar', name:n.label.slice(0, 40), x:buckets.map(b => new Date(b)), y:buckets.map(b => m[b] || 0), marker:{color:COL[n.id]}}; }),
+    {title:{text:'Posts over time', font:{size:15}}, barmode:'stack', showlegend:false, margin:{t:40,l:40,r:10,b:40}, plot_bgcolor:'#fff', font:{family:'Inter'}}, {displaylogo:false, responsive:true});
+  Plotly.newPlot('chart-plat', ['x','telegram','youtube'].map(pl => ({type:'bar', orientation:'h', name:PL[pl], marker:{color:PCOL[pl]},
+    y:NAR.map(n => n.label.slice(0, 38)), x:NAR.map(n => (n.platforms || {})[pl] || 0)})),
+    {title:{text:'Per platform', font:{size:15}}, barmode:'stack', margin:{t:40,l:240,r:10,b:30}, legend:{orientation:'h'}, yaxis:{autorange:'reversed'}, plot_bgcolor:'#fff', font:{family:'Inter'}}, {displaylogo:false, responsive:true});
+}
+document.getElementById('ncards').innerHTML = NAR.map((n, i) => `<details class="card" id="n${n.id}"${i === 0 ? ' open' : ''}>
+<summary><span class="dot" style="background:${COL[n.id]}"></span><span class="sumt">${esc(n.label)}</span><span class="sumc">${n.size} posts</span>${pill((CM[n.id] || {}).result)}</summary>
+<p class="muted" style="margin:10px 0 0">${n.size} posts · ${n.accounts} accounts · ${esc(ptxt(n.platforms))} · first seen ${esc(t(n.first_seen))}</p>
+${n.description ? `<p class="lead">${esc(n.description)}</p>` : ''}
+${(n.keywords || []).length ? '<div class="chips" style="margin-top:10px">' + n.keywords.slice(0, 8).map(k => `<span>${esc(k)}</span>`).join('') + '</div>' : ''}
+<div class="exgrid">${(n.representative || []).slice(0, 4).map(r => `<div class="ex"><span class="plat p-${r.platform}">${PL[r.platform] || r.platform} · ${at(r.author)}</span>${EN(r)}${ORIG(r)}<span>${lnk(r.url, 'open post')}</span></div>`).join('')}</div>
+</details>`).join('') || '<div class="card muted">No narratives found.</div>';
+
+// ---------------------------------------------------------------- coordinated accounts
+const RT = [['same or almost the same text','Same text'],['near-identical','Same text'],['within','Posted together'],['same link','Same link'],['created','Created together'],
+  ['profile photo','Same profile photo'],['same image','Same image'],['same picture','Same image'],['repost','Boost each other'],['retweet','Boost each other'],
+  ['forward','Boost each other'],['amplif','Boost each other'],['quote','Boost each other'],['cross-platform','Across platforms'],['spans','Across platforms']];
+const rtitle = r => { const x = r.toLowerCase(); return (RT.find(([k]) => x.includes(k)) || [0, 'Shared behaviour'])[1]; };
+const PBY = {}, KN = {}; D.posts.forEach(p => { (PBY[p.account_key] = PBY[p.account_key] || []).push(p); (KN[p.account_key] = KN[p.account_key] || []).push(p.narrative_id); });
+document.getElementById('gcards').innerHTML = GR.map(g => { const ns = g.accounts.flatMap(a => KN[a.key] || []); const topn = ns.length ? ns.sort((a, b) => ns.filter(v => v === b).length - ns.filter(v => v === a).length)[0] : null;
+  return `<div class="card"><div class="ghead"><h3>Group ${g.id} · ${g.size} accounts</h3><span>${esc(ptxt(g.platforms))}${topn != null && topn >= 0 ? ' · pushed “' + esc(LBL[topn] || '') + '”' : ''}</span></div>
+  <div class="reasons">${g.reasons.map(r => `<div><b>${rtitle(r)}</b><span>${esc(r)}</span></div>`).join('')}</div>
+  <div class="tw"><table><thead><tr><th>Account</th><th>Platform</th><th>Created</th><th>Followers</th><th>Open</th></tr></thead><tbody>
+  ${g.accounts.map(a => { const ps = (PBY[a.key] || []).slice().sort((x, y) => x.timestamp < y.timestamp ? -1 : 1);
+    return `<tr><td class="strong">${at(a.handle)}</td><td>${PL[a.platform] || a.platform}</td><td>${esc(t(a.created).slice(0, 11))}${a.created_is_estimate ? ' (est.)' : ''}</td><td>${num(a.followers)}</td>
+    <td>${[lnk(a.profile_url, 'profile')].concat(ps.slice(0, 5).map((p, i) => lnk(p.url, 'post ' + (i + 1)))).filter(Boolean).join(' · ')}${ps.length > 5 ? ' …' : ''}</td></tr>`; }).join('')}
+  </tbody></table></div></div>`; }).join('') || '<div class="card muted">No groups of accounts acting together were found. This does not prove there are none.</div>';
+const G = (D.coordination || {}).graph || {nodes:[], edges:[]};
+if (G.nodes.length && window.vis) { const GC = ['#9ca3af', ...NCOL];
+  const GN = new vis.DataSet(G.nodes.map(n => ({id:n.id, label:n.label, title:n.title + (n.url ? ' | click to open' : ''), url:n.url || n.post_url, shape:'dot', size:n.group ? 16 : 9,
+    borderWidth:n.group ? 4 : 1, color:{background:PCOL[n.platform] || '#6b7280', border:GC[n.group % GC.length]}, font:{size:12, face:'Inter'}})));
+  const net = new vis.Network(document.getElementById('graph'), {nodes:GN, edges:new vis.DataSet(G.edges.map(e => ({from:e.from, to:e.to, value:e.value, title:e.title, color:{color:'#cbd5e1'}})))},
+    {physics:{stabilization:{iterations:250}}, interaction:{hover:true}, edges:{smooth:false}});
+  net.on('click', p => { if (p.nodes.length) { const u = GN.get(p.nodes[0]).url; if (u) window.open(u, '_blank', 'noopener'); } });
+} else if (!G.nodes.length) { document.getElementById('graph').innerHTML = '<p class="muted" style="padding:12px">No links between accounts.</p>'; }
+
+// ---------------------------------------------------------------- origins
+const offIds = new Set((D.narratives || []).filter(n => n.off_topic).map(n => n.id));
+document.getElementById('ocards').innerHTML = (D.origins || []).filter(o => o.narrative_id >= 0 && !offIds.has(o.narrative_id)).map((o, i) => {
+  const e = o.earliest_observed;
+  const steps = o.platform_path.map((s, j) => (j ? `<div class="arrow">+${lag(s.lag_minutes)}<svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><path d="M0 7h36M30 1l6 6-6 6" stroke="#64748B" stroke-width="2" fill="none"/></svg></div>` : '') +
+    `<div class="step s-${s.platform}"><span class="k">${j + 1} · ${j ? 'Reached' : 'Started on'} ${PL[s.platform] || s.platform}</span><b>${esc(t(s.first_seen))}</b><span>${at(s.account)}</span>` +
+    (j === 0 ? `<span class="muted">“${EN(e).slice(0, 200)}”</span>` : '') + `${lnk(s.url, 'open first post')}</div>`).join('');
+  return `<details class="card"${i === 0 ? ' open' : ''}><summary><span class="dot" style="background:${COL[o.narrative_id] || '#64748B'}"></span><span class="sumt">${esc(o.label)}</span>
+  <span class="sumc">started on ${PL[e.platform] || e.platform} · ${esc(t(e.time, false))}</span></summary>
+  <h3 style="margin:14px 0 10px;font-size:15px">How it spread</h3><div class="path">${steps}</div>
+  ${(o.notes || []).map(x => `<p class="muted" style="color:#92400E">⚠ ${esc(x)}</p>`).join('')}
+  <h3 style="margin:16px 0 6px;font-size:15px">First accounts that pushed it</h3><div class="tw"><table><thead><tr><th>#</th><th>Time</th><th>Platform</th><th>Account</th><th>Post (English)</th><th>Link</th></tr></thead><tbody>
+  ${o.first_pushers.map((p, k) => `<tr><td>${k + 1}</td><td style="white-space:nowrap">${esc(t(p.time))}</td><td>${PL[p.platform] || p.platform}</td><td class="strong">${at(p.account)}</td><td>${EN(p)}${ORIG(p)}</td><td>${lnk(p.url)}</td></tr>`).join('')}
+  </tbody></table></div></details>`; }).join('') || '<div class="card muted">Nothing to trace.</div>';
+
+// ---------------------------------------------------------------- misinformation
+const CNT = {}; CL.forEach(c => CNT[c.result] = (CNT[c.result] || 0) + 1);
+document.getElementById('mpills').innerHTML = CL.length ? ORDER.filter(r => CNT[r]).map(r => `<span class="pill big ${RES[r][1]}" title="${esc(MEAN[r])}">${RES[r][0]} · ${CNT[r]}</span>`).join('')
+  : '<span class="muted">The misinformation check did not run for this report.</span>';
+document.getElementById('mean').innerHTML = ORDER.map(r => `<tr><td style="width:220px">${pill(r)}</td><td>${MEAN[r]}</td></tr>`).join('');
+const TAG = {official:'t-off', 'fact-check':'t-fc'};
+document.getElementById('ccards').innerHTML = CL.filter(c => !['opinion','not_checked'].includes(c.result)).map(c => { const fp = c.first_post || {};
+  const left = [];
+  if ((c.numbers || []).length) left.push('<b>Numbers compared</b><table><thead><tr><th>Posts say</th><th>Official / news figure</th></tr></thead><tbody>' +
+    c.numbers.map(x => `<tr><td class="${x.status === 'differs' ? 'bad' : 'ok'}">${esc(x.detail)}</td><td>${esc(x.sources_say)} ${lnk(x.url)}</td></tr>`).join('') + '</tbody></table>');
+  if ((c.fact_checks || []).length) left.push('<b>Published fact-checks</b><ul>' + c.fact_checks.map(f => `<li>${lnk(f.url, f.publisher)}: <b>${esc(f.rating)}</b> — ${esc(f.title.slice(0, 150))}</li>`).join('') + '</ul>');
+  const right = (c.evidence || []).length ? '<b>What sources say</b>' + c.evidence.map(e => `<div class="src"><span class="tag ${TAG[e.kind] || 't-news'}">${esc(e.kind)}</span><span>${esc(e.source)}: “${esc(e.title.slice(0, 180))}” ${lnk(e.url)}${e.stance !== 'related' ? ` <span class="st-${e.stance}">· ${esc(e.stance)}</span>` : ''}</span></div>`).join('')
+    : '<b>What sources say</b><p class="muted">No official post, fact-check or news report found yet.</p>';
+  const extra = [c.ahead_of_sources, c.crowd].filter(Boolean).map(esc).join(' · ');
+  return `<details class="card"${['contradicted','numbers_differ'].includes(c.result) ? ' open' : ''}><summary>${pill(c.result)}<span class="sumt">“${esc(c.claim.slice(0, 120))}”</span><span class="sumc">${c.posts_total} posts</span></summary>
+  <div class="claimhead"><div><span class="k">Claim</span><h4>“${esc(c.claim)}”</h4><span class="muted">${c.posts_total} posts · ${c.accounts_total} accounts · first posted by ${at(fp.account)} (${PL[fp.platform] || ''}) at ${esc(t(fp.time))}</span></div>${pill(c.result)}</div>
+  <p class="lead">${esc(c.explanation || '')}</p>
+  <div class="two"><div>${left.join('') || '<b>Numbers compared</b><p class="muted">No figures to compare.</p>'}</div><div>${right}</div></div>
+  ${extra ? `<p class="muted">${extra}</p>` : ''}
+  <b style="font-size:14px">Posts spreading this claim (first ${c.posts.length} of ${c.posts_total})</b>
+  <div class="tw"><table><thead><tr><th>Time</th><th>Platform</th><th>Account</th><th>Post (English)</th><th>Link</th></tr></thead><tbody>
+  ${c.posts.map(p => `<tr><td style="white-space:nowrap">${esc(t(p.time))}</td><td>${PL[p.platform] || p.platform}</td><td class="strong">${at(p.account)}</td><td>${esc(p.text)}</td><td>${lnk(p.url)}</td></tr>`).join('')}
+  </tbody></table></div></details>`; }).join('');
+const IMG = (D.images || []).filter(i => (i.notes || []).length || (i.fact_checks || []).length).concat((D.media || []).filter(m => m.level === 'high'));
+document.getElementById('icards').innerHTML = IMG.length ? '<h3 style="margin:18px 0 10px">Images and videos</h3>' + IMG.map(i => `<div class="card imgcard">
+  ${String(i.image || '').startsWith('http') ? `<img src="${esc(i.image)}" alt="">` : ''}<div style="flex:1 1 360px"><ul style="padding-left:18px;margin:0 0 8px">${(i.notes || [i.verdict, i.summary]).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+  <span class="muted">${at(i.account)} · ${lnk(i.post_url, 'post')} · Find the original: ${Object.entries(i.reverse_search || {}).map(([k, v]) => lnk(v, k)).join(' · ')}</span></div></div>`).join('') : '';
+
+document.getElementById('foot').textContent = `SOCMINT Detector ${M.version || ''} · public posts only · results are leads for an analyst, not proof.`;
+</script></body></html>

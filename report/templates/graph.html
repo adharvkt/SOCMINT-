@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+<style>body{margin:0;font-family:system-ui,sans-serif}#g{height:{{ height }}px;border:1px solid #e5e7eb;border-radius:8px}
+.lg{font-size:12px;color:#4b5563;padding:6px 2px}.lg span{display:inline-block;margin-right:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}</style></head>
+<body>
+<div class="lg"><span><i class="dot" style="background:#111827"></i>X</span><span><i class="dot" style="background:#dc2626"></i>YouTube</span>
+<span><i class="dot" style="background:#229ed9"></i>Telegram</span><span>Border colour = group. <b>Click an account</b> to open it (or its post). Hover a line to see why the accounts are linked.</span></div>
+<div id="g"></div>
+<div class="lg" id="links" style="line-height:1.9"></div>
+<script>
+const G = {{ graph_json | safe }};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// the same accounts as plain links (always clickable, also when pop-ups are blocked)
+const L = document.getElementById('links');
+L.innerHTML = G.nodes.filter(n => n.url || n.post_url).map(n => `<a href="${esc(n.url || n.post_url)}" target="_blank" rel="noopener">${esc(n.label)}</a>`
+  + (n.post_url && n.url !== n.post_url ? ` (<a href="${esc(n.post_url)}" target="_blank" rel="noopener">post</a>)` : '')).join(' · ');
+if (window.vis) {
+const PC = {x:'#111827', youtube:'#dc2626', telegram:'#229ed9'};
+const GC = ['#9ca3af','#2563eb','#d97706','#059669','#7c3aed','#db2777','#0891b2','#65a30d','#ea580c','#4f46e5','#be123c'];
+const nodes = new vis.DataSet(G.nodes.map(n => ({id:n.id, label:n.label, title:n.title + (n.url ? ' | click to open' : ''), url:n.url, post_url:n.post_url,
+  color:{background:PC[n.platform]||'#6b7280', border:GC[n.group % GC.length], highlight:{background:'#f59e0b',border:'#111827'}},
+  borderWidth: n.group ? 4 : 1, font:{size:13,color:'#111827'}, shape:'dot', size: n.group ? 18 : 10})));
+const edges = new vis.DataSet(G.edges.map(e => ({from:e.from, to:e.to, value:e.value, title:e.title, color:{color:'#cbd5e1',highlight:'#f59e0b'}})));
+const net = new vis.Network(document.getElementById('g'), {nodes, edges}, {physics:{stabilization:{iterations:250}, barnesHut:{gravitationalConstant:-3000, springLength:90, centralGravity:0.4}},
+  interaction:{hover:true, tooltipDelay:80}, edges:{smooth:false, scaling:{min:1,max:7}}});
+net.on('click', p => { if (p.nodes.length) { const n = nodes.get(p.nodes[0]); const u = n.url || n.post_url; if (u) window.open(u, '_blank', 'noopener'); } });
+net.on('hoverNode', () => document.getElementById('g').style.cursor = 'pointer');
+net.on('blurNode', () => document.getElementById('g').style.cursor = 'default');
+net.once('stabilizationIterationsDone', () => net.fit({animation:false}));
+} else { document.getElementById('g').innerHTML = '<p style="padding:12px;color:#6b7280">The graph needs internet (vis-network from cdn.jsdelivr.net). The account links below still work.</p>'; }
+</script></body></html>

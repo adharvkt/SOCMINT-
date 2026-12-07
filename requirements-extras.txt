@@ -1,0 +1,5 @@
+# Optional upgrades - install only if you need them.
+patchright            # stealthier Playwright for the X browser fallback (then: patchright install chromium)
+faster-whisper        # transcribe YouTube audio when there are no captions (slow on CPU)
+# AI4Bharat IndicXlit (Manglish -> Malayalam script). Needs Python 3.8-3.10 and fairseq; see README.
+# ai4bharat-transliteration
